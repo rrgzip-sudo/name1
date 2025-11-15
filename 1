@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Consumo de IA en Cloud Run</title>
+</head>
+<body>
+    <h1>Consulta a la IA de Python en Cloud Run</h1>
+    <input type="text" id="promptInput" placeholder="Escribe tu pregunta..." value="¿Cuál es el clima de hoy?">
+    <button onclick="llamarIA()">Enviar Consulta POST</button>
+    
+    <h2>Respuesta del Backend:</h2>
+    <p id="resultadoTexto">Esperando respuesta...</p>
+
+    <script>
+        // 🚨 REEMPLAZA ESTA CONSTANTE CON TU URL REAL Y AÑADE EL PATH /api/predict
+        const CLOUD_RUN_API_URL = 'https://ia-endpoint-service-854773301149.us-central1.run.app/api/predict'; 
+
+        async function llamarIA() {
+            const prompt = document.getElementById('promptInput').value;
+            const resultadoElement = document.getElementById('resultadoTexto');
+            resultadoElement.innerText = "Consultando a la IA... (Espera 3 segundos por la simulación)";
+
+            try {
+                const response = await fetch(CLOUD_RUN_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 'pregunta': prompt }) // Coincide con el modelo InputData en main.py
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // Muestra la respuesta de la IA
+                resultadoElement.innerText = `Respuesta de IA: ${data.ia_respuesta}`;
+
+            } catch (error) {
+                console.error('Error al llamar a la API:', error);
+                resultadoElement.innerText = `ERROR: No se pudo obtener respuesta. Revisa el log de Cloud Run.`;
+            }
+        }
+    </script>
+</body>
+</html>
